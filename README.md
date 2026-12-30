@@ -123,6 +123,10 @@ Messages you may see:
 - "No android device found." The phone is not connected, not unlocked, or USB debugging
   is off. The message also suggests opening Chrome, replugging the cable, and trying
   another USB port or cable. The app retries every 3 seconds until a device shows up.
+- "Your phone is still connecting (adb reports it as offline)." adb can see the phone but
+  the connection to it is not ready yet, for example right after the app restarted the adb
+  server. Keep the phone plugged in and unlocked; the app retries every 3 seconds until the
+  phone is ready.
 - "Failed to connect to the phone." The port forward worked but nothing answered on the
   DevTools endpoint. Open Chrome on the phone and try again.
 - "adb command did not behave as expected." adb failed in a way the app does not
