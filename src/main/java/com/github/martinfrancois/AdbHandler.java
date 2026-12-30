@@ -151,6 +151,9 @@ public class AdbHandler implements AutoCloseable {
                 } else if (error.contains("device unauthorized")) {
                     console.error("Please accept the USB debugging prompt on your phone to continue. Retrying in 3 seconds...");
                     retry();
+                } else if (error.contains("device offline")) {
+                    console.error("Your phone is still connecting (adb reports it as offline). Keep it plugged in and unlocked and wait a moment. Retrying in 3 seconds...");
+                    retry();
                 } else if (exitCode == 0 && (adbPort.equals(output.trim()) || output.isBlank())) {
                     console.progress("Phone found. Connecting to Chrome...");
                 } else {
