@@ -329,6 +329,30 @@ class AdbHandlerTest {
     }
 
     @Test
+    @EnabledOnOs({OS.LINUX, OS.MAC})
+    void retriesWhenTheDeviceIsStillOffline() throws Exception {
+        Path marker = stubDir.resolve("offline-" + stubCounter.incrementAndGet());
+        setAdbExecutable(handler, stubAdb("""
+                if [ ! -f "%s" ]; then
+                  : > "%s"
+                  echo "adb: device offline" >&2
+                  exit 1
+                fi
+                printf '%%s' "${2#tcp:}"
+                exit 0
+                """.formatted(marker, marker)));
+
+        String port = handler.forwardPortToChromeDevtools("50000");
+
+        assertThat(port).isEqualTo("50000");
+        assertThat(console.anyErrorContains("Your phone is still connecting (adb reports it as offline)")).isTrue();
+        assertThat(console.anyErrorContains("Keep it plugged in and unlocked")).isTrue();
+        assertThat(console.anyErrorContains("Retrying in 3 seconds...")).isTrue();
+        assertThat(console.progress()).containsOnlyOnce("Phone found. Connecting to Chrome...");
+        assertThat(marker).exists();
+    }
+
+    @Test
     void reportsAnAdbFailureWithNoOutput() throws Exception {
         if (OperatingSystem.isWindows()) {
             Path script = stubDir.resolve("stub-adb-" + stubCounter.incrementAndGet() + ".cmd");
